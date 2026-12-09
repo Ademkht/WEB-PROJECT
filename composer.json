@@ -1,0 +1,20 @@
+{
+    "name": "ecole/events-manager",
+    "description": "TP fil rouge : gestionnaire d'evenements universitaires",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "twig/twig": "^3.30",
+        "tecnickcom/tc-lib-pdf": "^8.83"
+    },
+    "autoload": {
+        "psr-4": { "App\\": "src/" }
+    },
+    "scripts": {
+        "tc-lib-pdf-fonts": [
+            "@php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php"
+        ],
+        "post-install-cmd": ["@tc-lib-pdf-fonts"],
+        "post-update-cmd": ["@tc-lib-pdf-fonts"]
+    }
+}

@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.titre }}{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('accueil') }}">Événements</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ event.titre }}</li>
+        </ol>
+    </nav>
+
+    <span class="badge text-bg-primary">{{ event.categorie }}</span>
+    <h1 class="h3 mt-2">{{ event.titre }}</h1>
+    <p class="text-body-secondary">
+        {{ event.debut|date('d/m/Y H:i') }} → {{ event.fin|date('d/m/Y H:i') }} – {{ event.lieu }}
+    </p>
+    <p>{{ event.description }}</p>
+    <p>
+        {{ event.inscrits }} inscrit{{ event.inscrits > 1 ? 's' : '' }} sur {{ event.capacite }} places
+        {% if event.estComplet %}<span class="badge text-bg-danger">Complet</span>{% endif %}
+    </p>
+
+    {# TODO : bouton S'inscrire / Se désinscrire (POST + jeton CSRF), téléchargement du certificat PDF #}
+{% endblock %}

@@ -1,0 +1,15 @@
+<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('accueil') }}">{{ app_nom }}</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Afficher ou masquer le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{{ path('accueil') }}">Événements</a></li>
+                {# TODO : Mes inscriptions, Connexion / Déconnexion, Administration, bouton de thème clair/sombre #}
+            </ul>
+        </div>
+    </div>
+</nav>
