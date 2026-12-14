@@ -3,9 +3,22 @@
 {% block content %}
     <h1 class="h3 mb-3">Événements à venir</h1>
 
+    <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filtrer par catégorie">
+        <a href="/" class="btn btn-sm {{ categorieActive is null ? 'btn-secondary active' : 'btn-outline-secondary' }}">
+            Toutes
+        </a>
+
+        {% for cat in categories %}
+            <a href="/?categorie={{ cat.id }}"
+               class="btn btn-sm {{ categorieActive == cat.id ? 'btn-secondary active' : 'btn-outline-secondary' }}">
+                {{ cat.nom }}
+            </a>
+        {% endfor %}
+    </div>
+
     {# TODO : recherche dynamique (Alpine.js), filtre par catégorie, pagination #}
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-        {% for event in events %}
+        {% for event in events[(page - 1) * parPage:page * parPage] %}
             <div class="col">
                 <div class="card h-100">
                     <div class="card-body">
@@ -27,5 +40,38 @@
         {% else %}
             <p class="text-body-secondary">Aucun événement pour le moment.</p>
         {% endfor %}
+
+{% if totalPages > 1 %}
+    {% set baseQuery = categorieActive is not null ? 'categorie=' ~ categorieActive ~ '&' : '' %}
+    <nav aria-label="Pagination des événements" class="mt-4">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item {{ page <= 1 ? 'disabled' : '' }}">
+                <a class="page-link"
+                   href="{{ page > 1 ? '/?' ~ baseQuery ~ 'page=' ~ (page - 1) : '#' }}"
+                   {% if page <= 1 %}aria-disabled="true" tabindex="-1"{% endif %}>
+                    Précédent
+                </a>
+            </li>
+
+            {% for p in 1..totalPages %}
+                <li class="page-item {{ p == page ? 'active' : '' }}"
+                    {% if p == page %}aria-current="page"{% endif %}>
+                    <a class="page-link" href="/?{{ baseQuery }}page={{ p }}">{{ p }}</a>
+                </li>
+            {% endfor %}
+
+            <li class="page-item {{ page >= totalPages ? 'disabled' : '' }}">
+                <a class="page-link"
+                   href="{{ page < totalPages ? '/?' ~ baseQuery ~ 'page=' ~ (page + 1) : '#' }}"
+                   {% if page >= totalPages %}aria-disabled="true" tabindex="-1"{% endif %}>
+                    Suivant
+                </a>
+            </li>
+        </ul>
+    </nav>
+{% endif %}
+
+
+
     </div>
 {% endblock %}

@@ -21,14 +21,37 @@ final class EventRepository
     }
 
     /**
+     * Liste des catégories disponibles, triées par nom.
+     *
+     * @return list<array{id: int, nom: string}>
+     */
+    public function categories(): array
+    {
+        $stmt = $this->pdo->query('SELECT id, nom FROM categories ORDER BY nom');
+
+        return $stmt->fetchAll();
+    }
+
+    /**
      * Événements publiés, du plus proche au plus lointain.
      * TODO (étudiants) : pagination, filtre par catégorie, recherche — ajoutez des paramètres ici.
      *
      * @return list<Event>
      */
-    public function publies(): array
+    public function publies(?int $categorieId = null): array
     {
-        $stmt = $this->pdo->query(self::SELECT . " WHERE e.statut = 'publie' ORDER BY e.date_debut");
+        $sql = self::SELECT . " WHERE e.statut = 'publie'";
+        $params = [];
+
+        if ($categorieId !== null) {
+            $sql .= ' AND e.categorie_id = :categorie_id';
+            $params['categorie_id'] = $categorieId;
+        }
+
+        $sql .= ' ORDER BY e.date_debut';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);    
 
         return array_map(Event::depuisLigne(...), $stmt->fetchAll());
     }
@@ -41,4 +64,6 @@ final class EventRepository
 
         return $ligne === false ? null : Event::depuisLigne($ligne);
     }
+
+
 }

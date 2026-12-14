@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Core\Config;
 use App\Core\Controller;
 use App\Core\HttpException;
 use App\Core\Response;
@@ -12,7 +13,40 @@ final class EventController extends Controller
 {
     public function index(): Response
     {
-        return $this->afficher('evenements/liste.html.twig', ['events' => (new EventRepository())->publies()]);
+        $repo = new EventRepository();
+
+        $parPage = Config::get('evenements.par_page');
+
+        $rawCategorie = $this->requete->query('categorie');
+        $categorieId = null;
+        if ($rawCategorie !== null && $rawCategorie !== '') {
+            $valide = filter_var($rawCategorie, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($valide !== false) {
+                $categorieId = (int) $valide;
+            }
+        }
+
+        $categories = $repo->categories();
+        $events = $repo->publies($categorieId);
+
+        $rawPage = $this->requete->query('page', '1');
+        $page = filter_var($rawPage, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $page = $page !== false ? $page : 1;
+
+        $totalEvents = count($events);
+        $totalPages = max(1, (int) ceil($totalEvents / $parPage));
+
+        if ($page > $totalPages) {
+            $page = $totalPages;
+        }
+
+        return $this->afficher('evenements/liste.html.twig', [  'events' => $events,
+                                                                'parPage' => $parPage,
+                                                                'page'       => $page,
+                                                                'totalPages' => $totalPages,
+                                                                'categories'      => $categories,
+                                                                'categorieActive' => $categorieId
+        ]);
     }
 
     public function show(string $id): Response
@@ -22,4 +56,7 @@ final class EventController extends Controller
 
         return $this->afficher('evenements/detail.html.twig', ['event' => $event]);
     }
+
+
+    
 }
