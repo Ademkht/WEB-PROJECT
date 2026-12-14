@@ -1,5 +1,8 @@
 {% extends 'base.html.twig' %}
 
+{# TODO : recherche dynamique (Alpine.js)#}
+
+{# Catégories #}
 {% block content %}
     <h1 class="h3 mb-3">Événements à venir</h1>
 
@@ -16,7 +19,7 @@
         {% endfor %}
     </div>
 
-    {# TODO : recherche dynamique (Alpine.js), filtre par catégorie, pagination #}
+    {# Events #}
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
         {% for event in events[(page - 1) * parPage:page * parPage] %}
             <div class="col">
@@ -40,6 +43,8 @@
         {% else %}
             <p class="text-body-secondary">Aucun événement pour le moment.</p>
         {% endfor %}
+
+{# Pages suivantes/precedentes #}
 
 {% if totalPages > 1 %}
     {% set baseQuery = categorieActive is not null ? 'categorie=' ~ categorieActive ~ '&' : '' %}
