@@ -8,6 +8,7 @@ use App\Core\Controller;
 use App\Core\HttpException;
 use App\Core\Response;
 use App\Model\EventRepository;
+use App\Core\Session;
 
 final class EventController extends Controller
 {
@@ -45,7 +46,8 @@ final class EventController extends Controller
                                                                 'page'       => $page,
                                                                 'totalPages' => $totalPages,
                                                                 'categories'      => $categories,
-                                                                'categorieActive' => $categorieId
+                                                                'categorieActive' => $categorieId,
+                                                                'user'            => Session::get('user')
         ]);
     }
 

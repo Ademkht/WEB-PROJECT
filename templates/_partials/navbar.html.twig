@@ -8,8 +8,24 @@
         <div class="collapse navbar-collapse" id="menuPrincipal">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="{{ path('accueil') }}">Événements</a></li>
-                {# TODO : Mes inscriptions, Connexion / Déconnexion, Administration, bouton de thème clair/sombre #}
             </ul>
         </div>
+
+        {# Connexion/inscription + theme claire/sombre#}
+        <div class="d-flex align-items-center gap-2 ms-auto">
+
+            {# TODO : Theme claire / sombre #}
+
+            {% if user is defined and user %}
+                <span class="nav-link px-2 mb-0">{{ user.nom }}</span>
+                <form method="post" action="/deconnexion" class="d-inline mb-0">
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Déconnexion</button>
+                </form>
+            {% else %}
+                <a class="nav-link px-2" href="/connexion">Connexion</a>
+                <a class="btn btn-sm btn-primary" href="/inscription">Créer un compte</a>
+            {% endif %}
+        </div>
+
     </div>
 </nav>
