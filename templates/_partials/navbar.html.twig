@@ -8,6 +8,9 @@
         <div class="collapse navbar-collapse" id="menuPrincipal">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="{{ path('accueil') }}">Événements</a></li>
+                {% if user is defined and user %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('mes_inscriptions') }}">Mes inscriptions</a></li>
+                {% endif %}
             </ul>
         </div>
 
@@ -17,13 +20,14 @@
             {# TODO : Theme claire / sombre #}
 
             {% if user is defined and user %}
-                <span class="nav-link px-2 mb-0">{{ user.nom }}</span>
-                <form method="post" action="/deconnexion" class="d-inline mb-0">
+                <a class="nav-link px-2 mb-0" href="{{ path('mes_inscriptions') }}">{{ user.nom }}</a>
+                <form method="post" action="{{ path('logout') }}" class="d-inline mb-0">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-sm btn-outline-primary">Déconnexion</button>
                 </form>
             {% else %}
-                <a class="nav-link px-2" href="/connexion">Connexion</a>
-                <a class="btn btn-sm btn-primary" href="/inscription">Créer un compte</a>
+                <a class="nav-link px-2" href="{{ path('login') }}">Connexion</a>
+                <a class="btn btn-sm btn-primary" href="{{ path('register') }}">Créer un compte</a>
             {% endif %}
         </div>
 

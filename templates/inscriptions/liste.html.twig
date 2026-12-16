@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes inscriptions – {{ app_nom }}{% endblock %}
+
+{% block content %}
+    <h1 class="h3 mb-4">Mes inscriptions</h1>
+
+    <section class="mb-4">
+        <h2 class="h5 mb-3">À venir</h2>
+
+        {% if a_venir is empty %}
+            <div class="card">
+                <div class="card-body text-body-secondary">
+                    Aucune inscription à venir.
+                </div>
+            </div>
+        {% else %}
+            <div class="d-flex flex-column gap-3">
+                {% for item in a_venir %}
+                    <div class="card">
+                        <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                            <div>
+                                <a href="{{ path('event_detail', {'id': item.event_id}) }}" class="fw-semibold text-decoration-none">
+                                    {{ item.titre }}
+                                </a>
+                                <div class="text-body-secondary small mt-1">
+                                    {{ item.debut_dt|date('d/m/Y à H:i') }} – {{ item.lieu }}
+                                </div>
+                                <div class="text-body-secondary small">
+                                    Inscrit(e) le {{ item.date_inscription|date('d/m/Y') }}
+                                </div>
+                            </div>
+
+                            {% if item.peut_se_desinscrire %}
+                                <form method="post" action="{{ path('evenement_desinscription', {'id': item.event_id}) }}" class="mb-0"
+                                      onsubmit="return confirm('Confirmer votre désinscription de cet événement ?');">
+                                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        Me désinscrire
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <section>
+        <h2 class="h5 mb-3">Passées</h2>
+
+        {% if passees is empty %}
+            <div class="card">
+                <div class="card-body text-body-secondary">
+                    Aucune participation passée.
+                </div>
+            </div>
+        {% else %}
+            <div class="d-flex flex-column gap-3">
+                {% for item in passees %}
+                    <div class="card">
+                        <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                            <div>
+                                <a href="{{ path('event_detail', {'id': item.event_id}) }}" class="fw-semibold text-decoration-none">
+                                    {{ item.titre }}
+                                </a>
+                                <div class="text-body-secondary small mt-1">
+                                    {{ item.debut_dt|date('d/m/Y à H:i') }} – {{ item.lieu }}
+                                </div>
+                                <div class="text-body-secondary small">
+                                    Inscrit(e) le {{ item.inscrit_le|date('d/m/Y') }}
+                                </div>
+                            </div>
+
+                            {% if item.certificat_disponible %}
+                                <span class="badge text-bg-secondary">Événement terminé</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

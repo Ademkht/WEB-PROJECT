@@ -12,11 +12,16 @@ final class AuthController extends Controller
 {
     public function loginForm(): Response
     {
+        if (is_array(Session::get('user'))) {
+            return $this->rediriger('accueil');
+        }
+
         return $this->afficher('auth/login.html.twig', ['old' => []]);
     }
 
     public function login(): Response
     {
+
         $email = trim((string) ($this->requete->post('email') ?? ''));
         $motDePasse = (string) ($this->requete->post('password') ?? '');
 
@@ -49,6 +54,9 @@ final class AuthController extends Controller
 
     public function registerForm(): Response
     {
+        if (is_array(Session::get('user'))) {
+            return $this->rediriger('accueil');
+        }
         return $this->afficher('auth/register.html.twig', ['old' => []]);
     }
 

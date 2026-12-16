@@ -15,7 +15,7 @@ final class UserRepository
         $this->pdo = Database::getInstance()->pdo();
     }
 
-    /** @return array<string, mixed>|null */
+    
     public function parEmail(string $email): ?array
     {
         $stmt = $this->pdo->prepare('SELECT * FROM users WHERE email = :email LIMIT 1');

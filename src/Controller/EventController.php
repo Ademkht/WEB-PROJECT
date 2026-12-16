@@ -9,6 +9,7 @@ use App\Core\HttpException;
 use App\Core\Response;
 use App\Model\EventRepository;
 use App\Core\Session;
+use App\Model\RegistrationRepository;
 
 final class EventController extends Controller
 {
@@ -51,14 +52,37 @@ final class EventController extends Controller
         ]);
     }
 
+    
     public function show(string $id): Response
     {
-        $event = (new EventRepository())->parId((int) $id)
+        $eventId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($eventId === false) {
+            throw new HttpException(404, 'Cet événement n\'existe pas.');
+        }
+
+        $event = (new EventRepository())->parId((int) $eventId)
             ?? throw new HttpException(404, 'Cet événement n\'existe pas.');
 
-        return $this->afficher('evenements/detail.html.twig', ['event' => $event]);
-    }
+        $user = Session::get('user');
+        $estEtudiant = is_array($user) && ($user['role'] ?? null) === 'student';
+        $estInscrit = false;
 
+        if ($estEtudiant) {
+            $estInscrit = (new RegistrationRepository())->estInscrit((int) $user['id'], $event->id);
+        }
+
+        $maintenant = new \DateTimeImmutable();
+        $nonCommence = $event->debut > $maintenant;
+
+        return $this->afficher('evenements/detail.html.twig', [
+            'event'               => $event,
+            'user'                => $user,
+            'estEtudiant'         => $estEtudiant,
+            'estInscrit'          => $estInscrit,
+            'peutSinscrire'       => $estEtudiant && !$estInscrit && !$event->estComplet() && $nonCommence && $event->statut === 'publie',
+            'peutSeDesinscrire'   => $estEtudiant && $estInscrit && $nonCommence,
+        ]);
+    }
 
     
 }
